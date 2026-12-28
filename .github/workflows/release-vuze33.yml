@@ -256,9 +256,6 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
@@ -268,10 +265,14 @@ jobs:
           HOMEBREW_NO_INSTALL_CLEANUP: "1"
         run: |
           need=""
-          for f in autoconf automake bison cmake ninja pkgconf; do
+          for f in autoconf automake bison cmake ninja pkgconf python@3.13; do
             brew list --formula "$f" >/dev/null 2>&1 || need="$need $f"
           done
           if [ -n "$need" ]; then brew install --quiet $need; fi
+          python_bin="$(brew --prefix python@3.13)/bin"
+          echo "$python_bin" >> "$GITHUB_PATH"
+          export PATH="$python_bin:$PATH"
+          python3 --version
       # In a folder of its own: its npdmtool and nacptool are Linux's.
       - uses: ./.github/actions/take
         with:
