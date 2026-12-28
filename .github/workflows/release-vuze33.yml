@@ -252,7 +252,7 @@ jobs:
     # The toolkit and the desktop app for Macs with Apple silicon.
     if: ${{ !inputs.system || inputs.system == 'all' || inputs.system == 'macos' }}
     needs: switch
-    runs-on: macos-15
+    runs-on: [self-hosted, macOS, ARM64, o2n-m2]
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
