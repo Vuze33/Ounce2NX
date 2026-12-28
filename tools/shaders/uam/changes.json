@@ -37,7 +37,9 @@
       "as": "5b915a8c7a831351",
       "what": "6f5c8745a605bd60 with the output map change alone: it does not know pass-through geometry shaders",
       "rule": [
-        {"glsl": "o2n_gs_passthrough"}
+        {
+          "glsl": "o2n_gs_passthrough"
+        }
       ]
     }
   ],
@@ -50,9 +52,15 @@
       "id": "e015ad728c5b1a80",
       "what": "dFdy and interpolateAtOffset no longer use a state variable that stayed 0; a shader that reads another state variable is refused",
       "rule": [
-        {"constant_data": true},
-        {"glsl": "dFdy(Fine|Coarse)?\\s*\\("},
-        {"glsl": "interpolateAtOffset\\s*\\("}
+        {
+          "constant_data": true
+        },
+        {
+          "glsl": "dFdy(Fine|Coarse)?\\s*\\("
+        },
+        {
+          "glsl": "interpolateAtOffset\\s*\\("
+        }
       ]
     },
     {
@@ -69,35 +77,49 @@
       "id": "2bf21eb582484388",
       "what": "a geometry shader with the line '#pragma o2n_gs_passthrough' is a pass-through one (header bit 24 and the attribute skip mask); every other shader compiles as before",
       "rule": [
-        {"glsl": "o2n_gs_passthrough"}
+        {
+          "glsl": "o2n_gs_passthrough"
+        }
       ]
     },
     {
       "id": "6ce34ac323909363",
       "what": "a pass-through geometry shader's attribute skip mask is all 0 (it had a bit for each attribute word the shader writes, and a Switch 1 then ignored the viewport mask the shader wrote); every other shader compiles as before",
       "rule": [
-        {"glsl": "o2n_gs_passthrough"}
+        {
+          "glsl": "o2n_gs_passthrough"
+        }
       ]
     },
     {
       "id": "5b915a8c7a831351",
       "what": "a pixel shader with the line '#pragma o2n_omap <map>' (the translator's, from the Switch 2 header's output map) lists only the colour components the map lists: the GPU leaves the others of a target as they are (it listed all four and wrote whatever the unwritten registers held into the others); every other shader compiles as before",
       "rule": [
-        {"glsl": "o2n_omap"}
+        {
+          "glsl": "o2n_omap"
+        }
       ]
     },
     {
       "id": "072606bc63f4bb18",
       "what": "integer multiplies by negative constants are right: x * -5 gave -3x, x * -3 gave 5x + 1, x * -2 gave 2x + 1, and x * -2 + y as one multiply-add gave y (ISCADD with the wrong operand negated, or ISCADD or IADD with both negated, which Maxwell reads as no negation and plus one); and a block whose last forward edge is a cross edge is no longer left out (branches to it went to the shader's start)",
       "rule": [
-        {"module": "neg_add"},
-        {"module": "branch_to_start"}
+        {
+          "module": "neg_add"
+        },
+        {
+          "module": "branch_to_start"
+        }
       ]
     },
     {
       "id": "5eeb1dc744e109c9",
       "what": "faster code for every shader: instructions in an order that leaves fewer waits, barriers handed out over the whole function, shorter stalls after plain arithmetic, registers of one instruction in different banks, choices between two values without a branch, byte loads, large immediates in the shader's constant buffer; and the cache instruction after a compare-and-swap keeps its address until it is read (docs/building.md)",
-      "rule": [{"glsl": "main"}]
+      "rule": [
+        {
+          "glsl": "main"
+        }
+      ]
     },
     {
       "id": "13b20c7d8c849f8f",
@@ -105,16 +127,23 @@
       "rule": []
     },
     {
-        "id": "26cf573390cfc02e",
-        "what": "with O2N_UAM_FAST=1 in the environment (tools/shaders/fast: a game's fast shader pack) small branches become straight code, and the instructions are put in an order made for the GPU's waits and register banks. Without it the modules are the same",
-        "rule": []
-      },
-      {
-        "id": "407ef420edc1383b",
-        "what": "an atomic on an image bound by number (imageAtomic*) has its own encoding: SUATOM with bit 54 clear, the handle in bits 36 to 48 and the type in bits 51 to 53. It was given the register form, which took the handle from a register nothing had set, and the image was never written",
-        "rule": [
-          {"glsl": "imageAtomic"}
-        ]
-      }
+      "id": "26cf573390cfc02e",
+      "what": "with O2N_UAM_FAST=1 in the environment (tools/shaders/fast: a game's fast shader pack) small branches become straight code, and the instructions are put in an order made for the GPU's waits and register banks. Without it the modules are the same",
+      "rule": []
+    },
+    {
+      "id": "407ef420edc1383b",
+      "what": "an atomic on an image bound by number (imageAtomic*) has its own encoding: SUATOM with bit 54 clear, the handle in bits 36 to 48 and the type in bits 51 to 53. It was given the register form, which took the handle from a register nothing had set, and the image was never written",
+      "rule": [
+        {
+          "glsl": "imageAtomic"
+        }
+      ]
+    },
+    {
+      "id": "65a7f8443c8f1593",
+      "what": "combined fast-shader and bound-image-atomic patch; no additional default shader module changes",
+      "rule": []
+    }
   ]
 }
